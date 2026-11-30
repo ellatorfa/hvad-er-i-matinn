@@ -88,6 +88,25 @@ footer{color:var(--mute);font-size:13px;margin-top:16px}
 .tipbox{display:flex;gap:12px;align-items:flex-start}
 .drop{flex:none;width:26px;height:32px;margin-top:1px;filter:drop-shadow(0 2px 6px #4f8cff66)}
 .norec{color:var(--mute);font-size:17px}
+/* cooks */
+.av{display:block;flex:none}
+.day{grid-template-columns:4.6em 44px minmax(0,1fr) auto}
+.day .dish{display:block}
+.cook{display:flex;width:fit-content;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-top:5px;padding:2px 9px 2px 7px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.cook i{width:8px;height:8px;border-radius:99px;flex:none}
+.day.today .cook{background:#ffffff14;border-color:#ffffff22}
+.who{display:flex;align-items:center;gap:12px;margin-top:14px;position:relative;z-index:1}
+.who .av{filter:drop-shadow(0 4px 12px #0008)}
+.who b{display:block;font:800 18px/1.15 Unbounded,system-ui,sans-serif}
+.who small{display:block;color:#b8c3dc;font-size:13px}
+.crew{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 18px;margin-top:16px}
+.crew h3{font:800 14px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px;color:var(--mute);letter-spacing:.02em}
+.crew ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.crew li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center}
+.crew li .av{width:100%;height:auto;max-width:64px}
+.crew li .av{transition:transform .2s}
+.crew li:hover .av{transform:rotate(-8deg) scale(1.06)}
+.rcook{display:flex;align-items:center;gap:10px;margin:-6px 0 14px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet.open{transition:none}}
 </style>
 </head>
@@ -97,6 +116,7 @@ footer{color:var(--mute);font-size:13px;margin-top:16px}
  <div class="grid">
   <button class="hero" id="hero" aria-label="Opna uppskrift kvöldsins">
    <span class="lab" id="hlab">Í kvöld</span>
+   <div class="who" id="hwho"></div>
    <h2 id="hdish">–</h2>
    <p class="sub" id="hsub"></p>
    <div class="chips" id="hchips"></div>
@@ -112,6 +132,7 @@ footer{color:var(--mute);font-size:13px;margin-top:16px}
   </button>
   <section class="week" aria-label="Vikan"><div id="days"></div></section>
  </div>
+ <section class="crew" aria-label="Kokkarnir"><h3>KOKKARNIR</h3><ul id="crew"></ul></section>
  <footer>Smelltu á rétt til að sjá uppskriftina. Afgangur í einn matarpakka fylgir hverjum rétti.</footer>
 </div>
 
@@ -123,6 +144,7 @@ footer{color:var(--mute);font-size:13px;margin-top:16px}
   </div>
   <h2 id="rtitle"></h2>
   <p class="meta" id="rmeta"></p>
+  <div class="rcook" id="rcook"></div>
   <div id="rbody"></div>
  </div>
 </div>
@@ -160,6 +182,25 @@ const R={
   tip:"Tilbúnar kjötbollur innihalda oft brauðrasp, svo trefjarnar skipta enn meira máli: blómkál og hýði í stöppunni, grænar baunir og pressgurka fyrst. Lingonsultan er hrein kolvetni – teskeið, ekki skeið."},
  borgari:{meta:"Keypt inn á föstudag",none:"Engin uppskrift, bara föstudagshefðin.",tip:"Fituríkt. Skipta insúlíninu: taka helminginn af bolus klst seinna (ráð teymis). Fylgjast með seinni toppi 3–4 klst eftir mat."}
 };
+// Kokkar: setja cook:"mamma"|"mikael"|"arnor"|"isak"|"diy" á hvern dag í menu
+const K="#0b0e14";
+const eyes=(y=34)=>`<circle cx="25" cy="${y}" r="2.6" fill="${K}"/><circle cx="39" cy="${y}" r="2.6" fill="${K}"/><circle cx="25.9" cy="${y-.9}" r=".9" fill="#fff"/><circle cx="39.9" cy="${y-.9}" r=".9" fill="#fff"/>`;
+const COOKS={
+ mamma:{name:"Mamma",col:"#ff9db0",line:"Mamma eldar",
+  art:`<circle cx="32" cy="13" r="7.5" fill="#d9607c"/><path d="M13 35a19 19 0 0 1 38 0c-4-7-11-11-19-11s-15 4-19 11z" fill="#d9607c"/><circle cx="32" cy="37" r="18" fill="#ff9db0"/><path d="M14 31c3-8 10-12 18-12s15 4 18 12c-6-4-11-6-18-6s-12 2-18 6z" fill="#d9607c"/>${eyes(35)}<circle cx="21" cy="42" r="3.2" fill="#ff6f8f" opacity=".7"/><circle cx="43" cy="42" r="3.2" fill="#ff6f8f" opacity=".7"/><path d="M26 43q6 6 12 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M29 9.5l1.8 1.8M35 9.5l-1.8 1.8" stroke="#ffd0da" stroke-width="1.6" stroke-linecap="round"/>`},
+ mikael:{name:"Mikael",col:"#b9a3ff",line:"Mikael eldar",
+  art:`<circle cx="32" cy="36" r="18" fill="#b9a3ff"/><path d="M15 30c1-9 8-14 17-14s16 5 17 14c-5-5-10-7-17-7s-12 2-17 7z" fill="#5a43a8"/><path d="M11 37a21 21 0 0 1 42 0" fill="none" stroke="#e8ebf2" stroke-width="3.6" stroke-linecap="round"/><rect x="7" y="32" width="9" height="14" rx="4" fill="#8fb3ff"/><rect x="48" y="32" width="9" height="14" rx="4" fill="#8fb3ff"/>${eyes(35)}<path d="M27 44q5 3 10-1" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M52 18l3-1v7" fill="none" stroke="#e8ebf2" stroke-width="1.8" stroke-linecap="round"/><circle cx="53" cy="24.5" r="1.8" fill="#e8ebf2"/>`},
+ arnor:{name:"Arnór",col:"#ffbf5e",line:"Arnór eldar",
+  art:`<circle cx="32" cy="37" r="18" fill="#ffbf5e"/><path d="M14 33c0-11 8-18 18-18s18 7 18 18z" fill="#22355e"/><path d="M50 30c5 0 9 2 10 5-4 1-8 0-11-2z" fill="#16233f"/><circle cx="32" cy="15.5" r="2" fill="#8fb3ff"/><path d="M20 30h24" stroke="#8fb3ff" stroke-width="2" stroke-linecap="round" opacity=".7"/>${eyes(38)}<path d="M25 44h14a7 7 0 0 1-14 0z" fill="${K}"/><path d="M28 47.5q4 2.5 8 0" fill="none" stroke="#ff6f6f" stroke-width="2.2" stroke-linecap="round"/>`},
+ isak:{name:"Ísak",col:"#9fe6ff",line:"Ísak eldar",
+  art:`<circle cx="32" cy="38" r="18" fill="#9fe6ff"/><path d="M14 33c0-11 8-18 18-18s18 7 18 18z" fill="#16233f"/><rect x="13" y="29" width="38" height="7" rx="3.5" fill="#22355e"/><path d="M19 29v7M25 29v7M31 29v7M37 29v7M43 29v7" stroke="#8fb3ff" stroke-width="1.4" opacity=".6"/><circle cx="32" cy="12" r="5" fill="#e8ebf2"/><path d="M24 39.5l3 -2 3 2" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="40" r="2.6" fill="${K}"/><path d="M27 46q5 4 10 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M31 47.5h5v3a2.5 2.5 0 0 1-5 0z" fill="#ff7a9a"/><path d="M54 14v8M50 18h8M51.2 15.2l5.6 5.6M56.8 15.2l-5.6 5.6" stroke="#e8ebf2" stroke-width="1.5" stroke-linecap="round"/>`},
+ diy:{name:"DIY",col:"#c4ccda",line:"DIY – hver reddar sér",
+  art:`<rect x="17" y="10" width="30" height="46" rx="7" fill="#d6dce7"/><path d="M17 26h30" stroke="#8b93a5" stroke-width="2"/><rect x="40" y="15" width="3" height="7" rx="1.5" fill="#8b93a5"/><rect x="40" y="30" width="3" height="11" rx="1.5" fill="#8b93a5"/><circle cx="26" cy="35" r="2.6" fill="${K}"/><path d="M31 35h5" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/><path d="M25 43q6 5 11 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="17" r="2.2" fill="#ff9db0"/><rect x="29" y="15" width="5" height="5" rx="1" fill="#ffbf5e" transform="rotate(12 31.5 17.5)"/><path d="M12 22q-4-1-4-6M52 48q4 0 5 4M8 40l3 2" stroke="#8fb3ff" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M14 56h36" stroke="#8b93a5" stroke-width="3" stroke-linecap="round"/>`},
+ "?":{name:"Óákveðið",col:"#4b5263",line:"Kokkur óákveðinn",
+  art:`<circle cx="32" cy="32" r="18" fill="none" stroke="#4b5263" stroke-width="2.5" stroke-dasharray="5 5"/><text x="32" y="40" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="22" fill="#8b93a5">?</text>`}
+};
+const cookOf=x=>COOKS[x&&x.cook]||COOKS["?"];
+const avatar=(c,s=44)=>`<svg class="av" width="${s}" height="${s}" viewBox="0 0 64 64" role="img" aria-label="${c.name}"><circle cx="32" cy="32" r="32" fill="#1e2433"/><circle cx="32" cy="32" r="31" fill="none" stroke="${c.col}" stroke-opacity=".45" stroke-width="2"/><g>${c.art}</g></svg>`;
 const months=["jan.","feb.","mar.","apr.","maí","jún.","júl.","ág.","sep.","okt.","nóv.","des."];
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmt=s=>{const p=s.split("-");return (+p[2])+". "+months[+p[1]-1]};
@@ -171,13 +212,17 @@ function render(){
  $("range").textContent=WEEK+" · "+fmt(menu[0].d)+" – "+fmt(menu[menu.length-1].d);
  $("days").innerHTML=menu.map(x=>{
   const c=["day",x.d===today?"today":"",x.d<today?"past":""].join(" ");
-  return `<button class="${c}" data-id="${x.id}"><span class="dn">${x.n}<small>${fmt(x.d)}</small></span><span><span class="dish">${x.dish}</span><span class="note" style="display:block">${x.sub}</span>${x.prep?`<span class="note prep" style="display:block">${x.prep}</span>`:""}</span><span class="arrow" aria-hidden="true">›</span></button>`;
+  const k=cookOf(x);
+  return `<button class="${c}" data-id="${x.id}"><span class="dn">${x.n}<small>${fmt(x.d)}</small></span>${avatar(k,44)}<span><span class="dish">${x.dish}</span><span class="cook"><i style="background:${k.col}"></i>${k.line}</span><span class="note" style="display:block">${x.sub}</span>${x.prep?`<span class="note prep" style="display:block">${x.prep}</span>`:""}</span><span class="arrow" aria-hidden="true">›</span></button>`;
  }).join("");
  let t=menu.find(x=>x.d===today),lab="Í kvöld";
  if(!t){t=menu.find(x=>x.d>today);lab="Næst";}
  if(!t){t=menu[menu.length-1];lab="Síðast";}
  tonightId=t.id;
  $("hlab").textContent=lab+" · "+t.n+" "+fmt(t.d);
+ const hk=cookOf(t);
+ $("hwho").innerHTML=avatar(hk,56)+`<span><b>${hk.name}</b><small>${t.cook==="diy"?"Hver og einn reddar sér":COOKS[t.cook]?(lab==="Í kvöld"?"eldar í kvöld":"eldar"):"Kokkur óákveðinn"}</small></span>`;
+ $("crew").innerHTML=["mamma","mikael","arnor","isak","diy"].map(id=>`<li>${avatar(COOKS[id],56)}<span>${COOKS[id].name}</span></li>`).join("");
  $("hdish").textContent=t.dish;
  $("hsub").textContent=t.sub;
  const i=menu.indexOf(t),next=menu[i+1],ch=[];
@@ -201,6 +246,7 @@ function openRecipe(id,push){
  if(!m||!r)return;
  $("rtitle").textContent=m.dish;
  $("rmeta").textContent=m.n+" "+fmt(m.d)+" · "+r.meta+(r.src?" · byggt á "+r.src:"");
+ const rk=cookOf(m);$("rcook").innerHTML=avatar(rk,40)+`<span>${rk.line}</span>`;
  let h="";
  if(r.none)h+=`<p class="norec">${r.none}</p>`;
  if(r.ing)h+=`<h3>Hráefni</h3><ul class="ing">${r.ing.map(x=>`<li><button><span class="box"></span><span>${x}</span></button></li>`).join("")}</ul>`;
